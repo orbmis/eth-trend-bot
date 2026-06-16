@@ -1,0 +1,8 @@
+.env
+data/*.db
+config.toml
+
+# Python
+.venv/
+__pycache__/
+*.pyc
