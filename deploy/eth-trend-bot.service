@@ -1,0 +1,24 @@
+# systemd unit for the Executor (Trust Zone A). Plain supervised process, no agent
+# framework, no LLM. Install: copy to /etc/systemd/system/, edit User/WorkingDirectory,
+# then: systemctl daemon-reload && systemctl enable --now eth-trend-bot
+#
+# Phase 1 is testnet only; loop.py refuses to start on mainnet.
+[Unit]
+Description=ETH perp trend bot (Executor)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ethbot
+WorkingDirectory=/opt/eth-trend-bot
+ExecStart=/opt/eth-trend-bot/.venv/bin/python -m src.loop
+Restart=always
+RestartSec=5
+# .env holds the agent key; keep it readable only by the service user.
+EnvironmentFile=-/opt/eth-trend-bot/.env
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

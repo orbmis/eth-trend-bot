@@ -1,0 +1,32 @@
+[exchange]
+env   = "testnet"      # testnet | mainnet
+asset = "ETH"
+
+[strategy]
+interval     = "1h"
+fast_ma      = 20
+slow_ma      = 50
+notional_usd = 100     # fixed position size when long
+leverage     = 2
+
+[risk]
+max_notional_usd          = 150
+max_leverage              = 3
+per_trade_loss_limit_usd  = 25
+daily_loss_limit_usd      = 50
+margin_ratio_floor        = 0.15
+max_orders_per_min        = 6
+max_candle_staleness_min  = 90
+max_mark_mid_deviation_pct = 1.0
+
+[loop]
+poll_interval_sec = 300
+
+[state]
+publish_target = "drive"          # drive | file | none
+state_filename = "state.json"
+control_filename = "control.json"
+bridge_dir = "data/bridge"        # local dir; point a Google Drive sync at it (Phase 2)
+
+[alerts]
+telegram_enabled = true
