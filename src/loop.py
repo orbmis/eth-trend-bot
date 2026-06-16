@@ -20,10 +20,12 @@ from tenacity import retry, stop_after_attempt, wait_exponential
 
 from src.alerts import Alerter
 from src.config import Config, load_config
+from src.control import read_control
 from src.exchange_client import ExchangeClient
 from src.market_data import fetch_snapshot
 from src.reconcile import reconcile
 from src.risk import RiskInputs, evaluate
+from src.state_publish import build_state, publish_state
 from src.store import Store
 from src.strategy import Target, decide_target
 
@@ -60,7 +62,19 @@ def run_cycle(cfg: Config, client: ExchangeClient, store: Store, alerter: Alerte
     pnl = client.daily_pnl(now_ms, _day_start_ms(now_ms))
     position_notional = abs(szi) * snap.mark_px
 
+    # External soft-pause from the Monitor's control.json (Phase 2). Mirror it into the
+    # store's pause flag so transitions are detected/alerted and persisted. The Monitor
+    # can only ever pause (more conservative) — never open or size a position.
+    ext = read_control(cfg)
     control = store.get_control()
+    if ext.pause and not control.paused:
+        store.set_pause(True, f"monitor pause ({ext.source})")
+        alerter.send("⏸️ Monitor requested PAUSE (control.json) — flattening + holding.")
+        control = store.get_control()
+    elif not ext.pause and control.paused:
+        store.set_pause(False, "monitor resume")
+        alerter.send("▶️ Monitor pause cleared — resuming on strategy.")
+        control = store.get_control()
 
     # 2. DECIDE — pure strategy target (forced flat if kill-switch latched or paused).
     if control.kill_switch or control.paused:
@@ -105,7 +119,15 @@ def run_cycle(cfg: Config, client: ExchangeClient, store: Store, alerter: Alerte
     day = time.strftime("%Y-%m-%d", time.gmtime(now_ms / 1000))
     store.upsert_pnl_daily(day, pnl.realized_usd, pnl.funding_usd, pnl.unrealized_usd)
 
-    # 6. PUBLISH — state.json to the Drive bridge (Phase 2). No-op in Phase 1.
+    # 6. PUBLISH — state.json to the Drive bridge for the cloud Monitor.
+    try:
+        payload = build_state(
+            cfg, now_ms, snap, szi, position_notional, pnl, risk, control,
+            ext.pause, store.recent_fills(5), target.side, action,
+        )
+        publish_state(cfg, payload)
+    except Exception:
+        log.exception("state publish failed (non-fatal)")
 
     log.info(
         "cycle done: fast=%.2f slow=%.2f mark=%.2f szi=%s dayPnL=%.2f action=%s kill=%s",

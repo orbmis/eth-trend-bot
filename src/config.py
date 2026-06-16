@@ -60,9 +60,11 @@ class LoopCfg:
 
 @dataclass(frozen=True)
 class StateCfg:
-    publish_target: str
+    publish_target: str        # "drive" | "file" | "none"
     state_filename: str
     control_filename: str
+    bridge_dir: str            # local dir the Executor writes state.json to / reads control.json from
+                               # (for publish_target="drive", point a Drive sync at this dir)
 
 
 @dataclass(frozen=True)
@@ -144,6 +146,7 @@ def load_config(
             publish_target=raw["state"]["publish_target"],
             state_filename=raw["state"]["state_filename"],
             control_filename=raw["state"]["control_filename"],
+            bridge_dir=raw["state"].get("bridge_dir", "data/bridge"),
         )
         alerts = AlertsCfg(telegram_enabled=bool(raw["alerts"]["telegram_enabled"]))
     except KeyError as exc:

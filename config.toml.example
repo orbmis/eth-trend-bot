@@ -23,9 +23,10 @@ max_mark_mid_deviation_pct = 1.0
 poll_interval_sec = 300
 
 [state]
-publish_target = "drive"          # drive | http | none
+publish_target = "drive"          # drive | file | none
 state_filename = "state.json"
 control_filename = "control.json"
+bridge_dir = "data/bridge"        # local dir; point a Google Drive sync at it (Phase 2)
 
 [alerts]
 telegram_enabled = true

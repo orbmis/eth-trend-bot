@@ -114,6 +114,13 @@ class Store:
         )
         self.conn.commit()
 
+    def recent_fills(self, limit: int = 5) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT ts_ms, side, sz, px, closed_pnl, dir FROM fills ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
     def orders_in_last_minute(self, now_ms: int) -> int:
         cur = self.conn.execute(
             "SELECT COUNT(*) AS n FROM orders WHERE ts_ms >= ?", (now_ms - 60_000,)
