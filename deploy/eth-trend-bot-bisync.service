@@ -1,0 +1,24 @@
+# systemd oneshot for the state-bridge sync. Mirrors the Executor's bridge_dir
+# (data/bridge) <-> a Google Drive folder via rclone bisync, so the cloud Monitor
+# Routine can read state.json and drop control.json back down. Phase 2.
+#
+# Prereqs (see docs/VPS_SETUP.md §7): rclone installed + a `gdrive` remote configured
+# under the ethbot user, the Drive folder created, and the one-time --resync baseline run.
+# Edit User and the two bisync paths if your folder name or layout differs.
+#
+# Install: copy this + eth-trend-bot-bisync.timer to /etc/systemd/system/, then:
+#   systemctl daemon-reload && systemctl enable --now eth-trend-bot-bisync.timer
+[Unit]
+Description=rclone bisync of eth-trend-bot state bridge <-> Google Drive
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ethbot
+ExecStart=/usr/bin/rclone bisync \
+  /opt/eth-trend-bot/data/bridge gdrive:eth-trend-bot-bridge \
+  --create-empty-src-dirs \
+  --conflict-resolve newer \
+  --log-file /opt/eth-trend-bot/data/rclone-bisync.log \
+  --log-level INFO
