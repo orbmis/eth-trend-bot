@@ -145,6 +145,7 @@ buys "too far from oracle" are rejected, so the loop skips entries cleanly
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — design, trust zones, rails, custody
 - [`BUILD_BRIEF.md`](BUILD_BRIEF.md) — build sequence + acceptance criteria
 - [`RUNBOOK.md`](RUNBOOK.md) — run / emergency / monitoring ops + safety model
+- [`docs/VPS_SETUP.md`](docs/VPS_SETUP.md) — provision + deploy the Executor on a VPS
 - [`docs/PHASE3_CHECKLIST.md`](docs/PHASE3_CHECKLIST.md) — mainnet promotion gate
 - [`monitor/routine_prompt.md`](monitor/routine_prompt.md) — cloud Monitor prompt
 - [`CLAUDE.md`](CLAUDE.md) — non-negotiable invariants for contributors
