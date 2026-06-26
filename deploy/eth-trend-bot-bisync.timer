@@ -1,0 +1,16 @@
+# Drives eth-trend-bot-bisync.service every 2 minutes. Preferred over cron: runs
+# cleanly as the nologin ethbot user, logs to the journal, no overlapping runs.
+# See docs/VPS_SETUP.md §7.4.
+#
+# Install: copy this + eth-trend-bot-bisync.service to /etc/systemd/system/, then:
+#   systemctl daemon-reload && systemctl enable --now eth-trend-bot-bisync.timer
+[Unit]
+Description=Run eth-trend-bot state-bridge bisync every 2 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target
